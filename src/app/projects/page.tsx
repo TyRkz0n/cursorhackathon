@@ -196,6 +196,16 @@ function AddProjectModal({ isOpen, onClose, onAdd }: {
   };
 
   const addMemberFromConnections = (connection: Connection) => {
+    // Check if member is already added
+    const memberExists = formData.members.some(
+      member => member.name === connection.name || member.linkedin === connection.linkedin
+    );
+    
+    if (memberExists) {
+      alert('This person is already added to the team!');
+      return;
+    }
+
     setFormData({
       ...formData,
       members: [...formData.members, {
@@ -396,6 +406,10 @@ function AddProjectModal({ isOpen, onClose, onAdd }: {
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Team Members
               </label>
+              <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                Add team members manually or select from people who have connected via the{' '}
+                <Link href="/connect" className="text-blue-600 hover:underline">connect page</Link>
+              </div>
               {formData.members.map((member, index) => (
                 <div key={index} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4 mb-3">
                   <div className="flex justify-between items-center mb-2">
@@ -435,13 +449,58 @@ function AddProjectModal({ isOpen, onClose, onAdd }: {
                   </div>
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={addMember}
-                className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-              >
-                + Add Team Member
-              </button>
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={addMember}
+                  className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                >
+                  + Add Team Member Manually
+                </button>
+                
+                {connections.length > 0 && (
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Or select from connected people ({connections.length} available):
+                    </label>
+                    {loadingConnections ? (
+                      <div className="text-sm text-gray-500">Loading connections...</div>
+                    ) : (
+                      <div className="max-h-32 overflow-y-auto border border-gray-300 dark:border-gray-600 rounded p-2 bg-gray-50 dark:bg-gray-700">
+                        {connections.map((connection) => (
+                          <div
+                            key={connection._id || connection.name}
+                            className="flex items-center justify-between p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded text-sm"
+                          >
+                            <div>
+                              <div className="font-medium">{connection.name}</div>
+                              <div className="text-xs text-gray-600 dark:text-gray-400">
+                                {connection.description || 'No description'}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => addMemberFromConnections(connection)}
+                              className="text-xs bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded"
+                            >
+                              Add
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {connections.length === 0 && !loadingConnections && (
+                <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                  No connected people found. 
+                  <Link href="/connect" className="text-blue-600 hover:underline ml-1">
+                    Connect with people first
+                  </Link>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-3 pt-4">
